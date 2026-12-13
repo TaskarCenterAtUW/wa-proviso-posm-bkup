@@ -46,6 +46,8 @@ jobs:
         run: |
             mkdir -p downloads
             python fetch_all_projects.py -nd
+            python fetch_all_projects.py -nd -pg 7bd84fee-984e-4d07-be1d-30e6d787bbed -sv 715227ab-28ac-45ee-b430-3f9d34e9cd4f -o tdei_with_overture_boundaries.json
+
     
       - name: Install Tippecanoe
         run: |
@@ -60,16 +62,19 @@ jobs:
         working-directory: ./tdei-complete-set
         run: |
             jq '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_datasets.json > washington_dataset_boundaries.geojson
+            jq '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_with_overture_boundaries.json > washington_with_overture_dataset_boundaries.geojson
 
       - name: Generate Boundary Index file
         working-directory: ./tdei-complete-set
         run: |
           python generate_boundary_index.py
+          python generate_boundary_index.py -b washington_with_overture_dataset_boundaries.geojson -o washington_with_overture_dataset_boundaries_index.json
         
       - name: Generate Boundary PMTiles
         working-directory: ./tdei-complete-set
         run: |
           jq -c '.features[]' washington_dataset_boundaries.geojson > washington_dataset_boundaries.ndjson
+          jq -c '.features[]' washington_with_overture_dataset_boundaries.geojson > washington_with_overture_dataset_boundaries.ndjson
           tippecanoe \
           --force \
           --read-parallel \
@@ -81,6 +86,18 @@ jobs:
           -o washington_dataset_boundaries.pmtiles \
           washington_dataset_boundaries.ndjson
           rm -f washington_dataset_boundaries.ndjson
+          
+          tippecanoe \
+          --force \
+          --read-parallel \
+          --detect-shared-borders \
+          --no-feature-limit \
+          --no-tile-size-limit \
+          -Z 0 -z 16 \
+          -l wa-boundaries \
+          -o washington_with_overture_dataset_boundaries.pmtiles \
+          washington_with_overture_dataset_boundaries.ndjson
+          rm -f washington_with_overture_dataset_boundaries.ndjson
 
       - name: Copy the created files into output folder
         run: |
@@ -88,6 +105,9 @@ jobs:
           cp tdei-complete-set/washington_dataset_boundaries.geojson output/washington_dataset_boundaries.geojson
           cp tdei-complete-set/washington_dataset_boundaries.pmtiles output/washington_dataset_boundaries.pmtiles
           cp tdei-complete-set/washington_dataset_boundaries_index.json output/washington_dataset_boundaries_index.json
+          cp tdei-complete-set/washington_with_overture_dataset_boundaries.geojson output/washington_with_overture_dataset_boundaries.geojson
+          cp tdei-complete-set/washington_with_overture_dataset_boundaries.pmtiles output/washington_with_overture_dataset_boundaries.pmtiles
+          cp tdei-complete-set/washington_with_overture_dataset_boundaries_index.json output/washington_with_overture_dataset_boundaries_index.json
 
       - name: Check the Output folder
         run: ls -lh output

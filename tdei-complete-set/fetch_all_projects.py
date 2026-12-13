@@ -173,14 +173,19 @@ if __name__ == '__main__':
     # Get the argparse argument if download is needed
     parser = argparse.ArgumentParser(description='Download datasets')
     parser.add_argument('-nd','--no-download', action='store_true' ,help='Download datasets')
+    parser.add_argument('-pg','--project-group', type=str, help='TDEI project group ID', default='0eace285-430b-4f3e-bd76-d102a2c5385c')
+    parser.add_argument('-sv','--service', type=str, help='TDEI service ID', default='f24b624c-8253-48d4-ae92-34e4395213e1')
+    parser.add_argument('-o','--output', type=str, help='Output JSON file', default='tdei_datasets.json')
     dont_download_flag = parser.parse_args().no_download
     print(f'No Download flag {dont_download_flag}')
+    output_file = parser.parse_args().output
 
     downloader = TDEIDatasetDownloader()
     username = os.getenv('TDEI_USERNAME')
     password = os.getenv('TDEI_PASSWORD')
     access_token = downloader.get_access_token(username, password)
-    project_group_id = '0eace285-430b-4f3e-bd76-d102a2c5385c' #TCAT_WSP_PG
+    project_group_id = parser.parse_args().project_group #TCAT_WSP_PG
+    service_id = parser.parse_args().service
     query_params = {
         'page_no': 1,
         'page_size': 50,
@@ -189,7 +194,7 @@ if __name__ == '__main__':
         'sort_field':'uploaded_timestamp',
         'sort_order':'asc',
         'status':'Publish',
-        'tdei_service_id':'f24b624c-8253-48d4-ae92-34e4395213e1'
+        'tdei_service_id': service_id
     }
     datasets = downloader.get_latest_datasets(query_params)
 
@@ -198,7 +203,7 @@ if __name__ == '__main__':
         for index, row in tqdm(datasets.iterrows(), total=len(datasets), desc='Downloading datasets'):
             dataset_id = row['tdei_dataset_id']
             downloader.download_dataset(dataset_id)
-    datasets.to_json('tdei_datasets.json', orient='records', indent=4)
+    datasets.to_json(output_file, orient='records', indent=4)
     '''
     Command to generate GeoJSON from the dataset JSON file:
     jq '{
@@ -213,6 +218,6 @@ if __name__ == '__main__':
       | . + $custom
     )
   })
-}' tdei_datasets.json > washington_dataset_boundaries.geojson
+}' {output_file} > washington_dataset_boundaries.geojson
 '''
      

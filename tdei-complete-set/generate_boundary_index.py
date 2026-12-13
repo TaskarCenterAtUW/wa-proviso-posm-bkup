@@ -4,7 +4,15 @@ import json
 import argparse
 import os
 
-
+'''
+This script generates an index file for a given boundary GeoJSON file.
+The index file contains metadata such as name, upload date, version, TDEI dataset ID,
+quality report URLs, and bounding box coordinates for each feature in the GeoJSON.
+Input:
+    - boundary GeoJSON file containing features with metadata and geometry.
+Output:
+    - JSON index file with metadata and bounding box for each feature.
+'''
 
 
 def parse_args():
