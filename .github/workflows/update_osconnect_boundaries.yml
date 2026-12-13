@@ -61,8 +61,8 @@ jobs:
       - name: Generate Dataset Boundaries GeoJSON
         working-directory: ./tdei-complete-set
         run: |
-            jq '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_datasets.json > washington_dataset_boundaries.geojson
-            jq '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_with_overture_boundaries.json > washington_with_overture_dataset_boundaries.geojson
+            jq -c '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_datasets.json > washington_dataset_boundaries.geojson
+            jq -c '{type: "FeatureCollection",features: map({type: "Feature",geometry: .geometry,properties: (del(.geometry) | .custom_metadata as $custom | del(.custom_metadata) | . + $custom)})}' tdei_with_overture_boundaries.json > washington_with_overture_dataset_boundaries.geojson
 
       - name: Generate Boundary Index file
         working-directory: ./tdei-complete-set

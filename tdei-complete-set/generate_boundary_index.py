@@ -66,7 +66,7 @@ def main():
         }
         index_items.append(index_item)
     with open(output_path, 'w') as f:
-        json.dump(index_items, f, indent=2)
+        json.dump(index_items, f, separators=(',', ':'), ensure_ascii=False)
 
 
 
