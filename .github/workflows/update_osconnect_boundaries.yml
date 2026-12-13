@@ -131,3 +131,10 @@ jobs:
           destination_folder: wa-tdei-latest
           delete_if_exists: 'true'
           clean_destination_folder: 'false'
+      - name: Upload the output folder to Github Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+           name: osconnect-boundaries-${{ env.OUTPUT_FOLDER }}-run${{ github.run_number }}
+           path: output/
+           if-no-files-found: error
+           retention-days: 30
