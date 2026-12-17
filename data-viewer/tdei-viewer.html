@@ -1629,9 +1629,10 @@
 
 
     var waTechImagery = L.tileLayer.wms('https://waprovisoimg.centralindia.cloudapp.azure.com/arcgis/services/ImageServices/Statewide_2023_1ft_4band_wsps_83h_img/ImageServer/WMSServer', {
-      layers: 'Statewide_2023_1ft_4band_wsps_83h_img',
+      layers: '0',
       format: 'image/png',
       transparent: true,
+      version: '1.1.1',
       attribution: ' WA Tech',
       crs: L.CRS.EPSG4326,
       maxZoom: 22
